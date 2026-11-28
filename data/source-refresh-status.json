@@ -1,11 +1,11 @@
 {
   "schema": "cosmos-explorer-source-refresh-status-v1",
-  "generated_at_utc": "2026-11-27T18:28:31Z",
+  "generated_at_utc": "2026-11-28T17:12:32Z",
   "semantics": "last_checked_utc is an HTTP metadata-check attempt, not a verified provider release or an import. last_successful_check_utc confirms endpoint response only. Null means unknown/unverified. NASA uses its own validated importer. provider release dates must be sourced explicitly.",
   "sources": {
     "nasa_exoplanets": {
-      "last_checked_utc": "2026-11-27T16:43:20Z",
-      "last_successful_check_utc": "2026-11-27T16:43:20Z",
+      "last_checked_utc": "2026-11-28T15:35:58Z",
+      "last_successful_check_utc": "2026-11-28T15:35:58Z",
       "publisher_release_utc": null,
       "last_imported_utc": "2026-11-20T15:30:24Z",
       "last_imported_date": null,
@@ -37,8 +37,8 @@
       "count": 1000
     },
     "galah_dr4": {
-      "last_checked_utc": "2026-11-27T18:28:00Z",
-      "last_successful_check_utc": "2026-11-27T18:28:00Z",
+      "last_checked_utc": "2026-11-28T17:12:25Z",
+      "last_successful_check_utc": "2026-11-28T17:12:25Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
@@ -51,8 +51,8 @@
       "last_http_status": 200
     },
     "apogee_dr17": {
-      "last_checked_utc": "2026-11-27T18:28:00Z",
-      "last_successful_check_utc": "2026-11-27T18:28:00Z",
+      "last_checked_utc": "2026-11-28T17:12:25Z",
+      "last_successful_check_utc": "2026-11-28T17:12:25Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
@@ -133,7 +133,7 @@
       }
     },
     "simbad": {
-      "last_checked_utc": "2026-11-27T18:28:00Z",
+      "last_checked_utc": "2026-11-28T17:12:26Z",
       "last_successful_check_utc": null,
       "publisher_release_utc": null,
       "last_imported_utc": null,
@@ -147,7 +147,7 @@
       "last_http_status": 404
     },
     "vizier": {
-      "last_checked_utc": "2026-11-27T18:28:01Z",
+      "last_checked_utc": "2026-11-28T17:12:27Z",
       "last_successful_check_utc": null,
       "publisher_release_utc": null,
       "last_imported_utc": null,
@@ -212,8 +212,8 @@
       }
     },
     "nasa_pds": {
-      "last_checked_utc": "2026-11-27T18:28:02Z",
-      "last_successful_check_utc": "2026-11-27T18:28:02Z",
+      "last_checked_utc": "2026-11-28T17:12:28Z",
+      "last_successful_check_utc": "2026-11-28T17:12:28Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
@@ -243,8 +243,8 @@
       }
     },
     "hi4pi": {
-      "last_checked_utc": "2026-11-27T18:28:03Z",
-      "last_successful_check_utc": "2026-11-27T18:28:03Z",
+      "last_checked_utc": "2026-11-28T17:12:28Z",
+      "last_successful_check_utc": "2026-11-28T17:12:28Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
@@ -257,8 +257,8 @@
       "last_http_status": 200
     },
     "bayestar": {
-      "last_checked_utc": "2026-11-27T18:28:03Z",
-      "last_successful_check_utc": "2026-11-27T18:28:03Z",
+      "last_checked_utc": "2026-11-28T17:12:28Z",
+      "last_successful_check_utc": "2026-11-28T17:12:28Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
@@ -271,8 +271,8 @@
       "last_http_status": 200
     },
     "planck": {
-      "last_checked_utc": "2026-11-27T18:28:03Z",
-      "last_successful_check_utc": "2026-11-27T18:28:03Z",
+      "last_checked_utc": "2026-11-28T17:12:28Z",
+      "last_successful_check_utc": "2026-11-28T17:12:28Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
@@ -285,8 +285,8 @@
       "last_http_status": 200
     },
     "sparc": {
-      "last_checked_utc": "2026-11-27T18:28:03Z",
-      "last_successful_check_utc": "2026-11-27T18:28:03Z",
+      "last_checked_utc": "2026-11-28T17:12:29Z",
+      "last_successful_check_utc": "2026-11-28T17:12:29Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
@@ -299,50 +299,50 @@
       "last_http_status": 200
     },
     "hyg": {
-      "last_checked_utc": "2026-11-27T18:28:03Z",
-      "last_successful_check_utc": "2026-11-26T18:39:38Z",
+      "last_checked_utc": "2026-11-28T17:12:30Z",
+      "last_successful_check_utc": "2026-11-28T17:12:30Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": "2026-10-24",
-      "check_status": "endpoint_check_failed",
+      "check_status": "endpoint_reachable_release_unverified",
       "import_state": "bundled_sample",
       "method": "HEAD endpoint metadata only",
-      "remote_etag": "W/\"4b5d6d4db2d3cff1fecff4a9b8d8a557\"",
+      "remote_etag": "W/\"21eb39f8684343fc4560f6a9df18673e\"",
       "remote_last_modified": null,
-      "error": "The read operation timed out",
-      "last_http_status": null
+      "error": null,
+      "last_http_status": 200
     },
     "starmap": {
-      "last_checked_utc": "2026-11-27T18:28:12Z",
-      "last_successful_check_utc": "2026-11-26T18:39:38Z",
+      "last_checked_utc": "2026-11-28T17:12:30Z",
+      "last_successful_check_utc": "2026-11-28T17:12:30Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": "2026-10-24",
-      "check_status": "endpoint_check_failed",
+      "check_status": "endpoint_reachable_release_unverified",
       "import_state": "bundled_sample",
       "method": "HEAD endpoint metadata only",
-      "remote_etag": "W/\"d1916b0509973e02c8bbb4f5704ea0ac\"",
+      "remote_etag": "W/\"f61a2ea4061e92e1f0c758c9b7981269\"",
       "remote_last_modified": null,
-      "error": "The read operation timed out",
-      "last_http_status": null
+      "error": null,
+      "last_http_status": 200
     },
     "stellarium": {
-      "last_checked_utc": "2026-11-27T18:28:21Z",
-      "last_successful_check_utc": "2026-11-26T18:39:39Z",
+      "last_checked_utc": "2026-11-28T17:12:31Z",
+      "last_successful_check_utc": "2026-11-28T17:12:31Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": "2026-10-24",
-      "check_status": "endpoint_check_failed",
+      "check_status": "endpoint_reachable_release_unverified",
       "import_state": "bundled_sample",
       "method": "HEAD endpoint metadata only",
-      "remote_etag": "W/\"9b6b3d41164fa75b65d212471998242d\"",
+      "remote_etag": "W/\"b5eb05968418e825aee7c5a66107243d\"",
       "remote_last_modified": null,
-      "error": "The read operation timed out",
-      "last_http_status": null
+      "error": null,
+      "last_http_status": 200
     },
     "swiss_ephemeris": {
-      "last_checked_utc": "2026-11-27T18:28:30Z",
-      "last_successful_check_utc": "2026-11-27T18:28:30Z",
+      "last_checked_utc": "2026-11-28T17:12:31Z",
+      "last_successful_check_utc": "2026-11-28T17:12:31Z",
       "publisher_release_utc": null,
       "last_imported_utc": null,
       "last_imported_date": null,
