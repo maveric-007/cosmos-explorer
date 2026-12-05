@@ -1,0 +1,27 @@
+name: Stellar query runtime validation
+on:
+  push:
+    branches: [enhancement/catalog-stellar-motion-v3.4]
+    paths: ['scripts/stellar_query.py', 'scripts/http_retry.py', '.github/workflows/stellar-query.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline checks
+        run: |
+          python scripts/http_retry.py
+          python scripts/stellar_query.py
+      - name: Live Gaia query
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from stellar_query import fetch_cone
+          result = fetch_cone(20, -10, 0.1, 10)
+          rows = result["records"]
+          assert 0 < len(rows) <= 10
+          assert len({r["source_id"] for r in rows}) == len(rows)
+          print("Live Gaia rows:", len(rows), "truncated:", result["truncated"])
+          PY
