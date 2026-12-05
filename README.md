@@ -20,7 +20,7 @@ Selecting **Earth** in the Solar System or Moving Solar System inspector opens a
 ## Publish with GitHub Pages
 
 1. Create a **public** GitHub repository named `cosmos-explorer` under `maveric-007`. Initialize it with a README so that the `main` branch exists.
-2. The published root `index.html` is Cosmos Explorer **v3.2** with scale/time controls, a calculated cosmological light cone, a 7,922-star bright-sky layer, and a **searchable complete NASA confirmed planetary-system index** independent of constellations.
+2. The published root `index.html` is Cosmos Explorer **v3.3** with scale/time controls, a calculated cosmological light cone, a 7,922-star bright-sky layer, and a **searchable complete NASA confirmed planetary-system index** independent of constellations.
 3. In the repository open **Settings → Pages** and select **Source: Deploy from a branch**, **Branch: main**, **Folder: /(root)**; click **Save**.
 4. After GitHub reports publication, open `https://maveric-007.github.io/cosmos-explorer/` in Safari.
 
@@ -49,7 +49,7 @@ No build process or server is required. Internet access is needed to load Three.
 
 **Important limitation:** persistent clock + consistent observer trajectory is **not** a physically complete N-body, Galaxy, Local Group or cosmological time-evolution solver. Future fidelity work needs homogeneous epoch/6D data, gravitational potential and error propagation, trajectory validation against published reference solutions, and distance/projection semantics across zoom bands.
 
-## v3.2 navigation and status
+## v3.3 navigation and status
 
 - **Space scale**: A logarithmic-style, level-of-detail slider steps through solar system → nearby stars → Milky Way → nearby galaxies → observable universe. Camera zoom varies smoothly **within** each band, but crossing a band boundary switches representations; it is **not** a mathematically seamless single-coordinate-scale universe yet. Black-hole spacetime remains a **separate physics mode** reached with its button.
 - **Time/epoch**: Solar system 2026-10-24 through 2031-10-24 from bundled Swiss Ephemeris; three nearby stars ±20,000 years with linear propagation; Milky Way ±230 million years with a shared non-circular epicyclic solar-orbit scenario; nearby galaxies ±1 billion years with a radial-only Andromeda scenario. Observable universe now shows a numerically integrated, model-dependent flat ΛCDM **past light cone** for 0 to ~13.791 Gyr lookback; the shell radius is **comoving distance**, not a linear time fraction, and is not a time-evolving 3D universe survey. Black-hole spacetime is a stationary idealized physics view.
@@ -121,3 +121,7 @@ The [current 23-provider source registry](data/source-registry.json), [live audi
 The [unified observation index](data/unified-observation-index.json) now includes these as separate types: [validation run 41064021307](https://github.com/maveric-007/cosmos-explorer/actions/runs/41064021307) produced **15,285 source-scoped indexed records** and **137 published-ID associations**. These are *records*, not 15,285 unique physical stars/bodies, and the complete index is **not yet loaded as render geometry** in the Three.js scenes. [Source date audit run 41064190918](https://github.com/maveric-007/cosmos-explorer/actions/runs/41064190918) passed, with **last checked**, **last successful import**, and **publisher release** remaining separate fields.
 
 **Blocked versus absent is explicit:** GALAH DR4 and APOGEE DR17 [VizieR import jobs](.github/workflows/vizier_surveys.yml) have offline-tested adapters, but all attempted VizieR mirrors timed out from the GitHub runner; no successful published data snapshot exists. SIMBAD/VizieR aggregation, NASA PDS, HI4PI, Bayestar, Planck, and research-only SPARC require source-specific integration and/or access, license and external-storage decisions. **No claim is made that all original surveys were downloaded.**
+
+### v3.3 hierarchical navigation
+
+The scale slider retains a shared simulation epoch, observer anchor and camera orientation across solar, local stellar, Galactic, neighboring-galaxy and observable-universe views. Physical navigation radius is logarithmic and continuous; rendered scene units remain compressed and view-dependent. Browser regression coverage traverses all five bands in both directions. Full stellar motion and native iPhone Safari acceptance remain outside the verified release scope.
