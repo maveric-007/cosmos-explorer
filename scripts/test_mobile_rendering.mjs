@@ -43,7 +43,22 @@ try {
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
     assert.match(await page.locator('#dateLabel').textContent(), /\+37 yr/);
+    const beforeNav = await page.evaluate(() => window.cosmosNavigationQA());
     await page.locator('#quickMode').selectOption('solar');
+    const afterNav = await page.evaluate(() => window.cosmosNavigationQA());
+    assert.equal(afterNav.epochYears, beforeNav.epochYears);
+    assert.equal(afterNav.phi, beforeNav.phi);
+    assert.equal(afterNav.theta, beforeNav.theta);
+    await page.locator('#scaleSlider').evaluate(el => {
+      el.value = '18'; el.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+    await page.waitForFunction(() => window.cosmosNavigationQA().zoomGoal === null);
+    const beforeRebuild = await page.evaluate(() => window.cosmosNavigationQA());
+    await page.locator('#showTracks').evaluate(el => el.click());
+    const afterRebuild = await page.evaluate(() => window.cosmosNavigationQA());
+    assert.equal(afterRebuild.distance, beforeRebuild.distance);
+    assert.equal(afterRebuild.phi, beforeRebuild.phi);
+    assert.equal(afterRebuild.theta, beforeRebuild.theta);
     assert.equal(await page.locator('#selectedName').textContent(), 'Earth');
     assert.match(await page.locator('#dateLabel').textContent(), /\+37 yr/);
     assert.match(await page.locator('#dateLabel').textContent(), /Kepler model/);
