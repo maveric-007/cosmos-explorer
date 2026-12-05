@@ -858,6 +858,8 @@ for(let i=0;i<radial;i++)for(let j=0;j<azimuth;j++){const a=i*(azimuth+1)+j,b=a+
 function buildBH(){const name=state.selected==='M87*'?'M87*':'Sagittarius A*';const s=state.spin;const group=new THREE.Group();root.add(group);wellGroup=group;const mesh=new THREE.Mesh(kerrWell(s),new THREE.MeshStandardMaterial({color:0x3a7595,side:THREE.DoubleSide,transparent:true,opacity:state.well?.65:0,wireframe:true}));group.add(mesh);addSphere(name,new THREE.Vector3(0,-15,0),.8,0xffc57c,'blackhole',true);if(state.tracks){const rp=1+Math.sqrt(1-s*s);const ring=[];for(let j=0;j<=128;j++){let a=2*Math.PI*j/128;ring.push(new THREE.Vector3(rp*Math.cos(a),-14.8,rp*Math.sin(a)));}line(ring,0xffca8a,.8);} }
 function scaleBand(value){return SCALE_BANDS.find(b=>value<b.hi)||SCALE_BANDS[SCALE_BANDS.length-1];}
 let cameraZoomGoal=null;
+let sceneFade=null;
+function startSceneReveal(){const canvas=el('scene');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;sceneFade?.cancel();sceneFade=canvas.animate([{opacity:.22},{opacity:1}],{duration:240,easing:'ease-out'});}
 function applyBandCamera(smooth=false){
  if(state.mode==='blackhole'||state.mode==='system'||state.mode==='motion')return;
  const b=scaleBand(state.scale),t=Math.max(0,Math.min(1,(state.scale-b.lo)/(b.hi-b.lo)));
@@ -893,7 +895,7 @@ function setMode(mode,fromScale=false){
  if(entering)setTimelineOrigin(mode);
  el('playPause').textContent=state.playing?'Ⅱ Pause':'▶ Play';
  build(entering||mode==='system');
- if(entering){[state.phi,state.theta]=orientation;updateCamera();}
+ if(entering){[state.phi,state.theta]=orientation;updateCamera();startSceneReveal();}
  if(mode!=='blackhole'&&mode!=='system'&&mode!=='motion'){
   el('scaleSlider').value=String(state.scale);
   el('scaleReadout').textContent=scaleBand(state.scale).caption;applyBandCamera();
@@ -977,6 +979,7 @@ function updateTimePositions(){
 }
 }
 
+window.cosmosNavigationQA=()=>({mode:state.mode,epochYears:state.epochYears,phi:state.phi,theta:state.theta,distance:state.distance,zoomGoal:cameraZoomGoal});
 let builtMode=null;
 function build(forceReset=false){const saved=!forceReset&&builtMode===state.mode?{distance:state.distance,phi:state.phi,theta:state.theta,target:state.target.clone()}:null;builtMode=state.mode;clearRoot();if(starBG)starBG.visible=state.mode!=='motion';switch(state.mode){case 'solar':buildSolar();break;case 'motion':buildMotion();break;case 'system':buildPlanetarySystem();break;case 'local':buildLocal();break;case 'milky':buildMilky();break;case 'galaxies':buildGalaxies();break;case 'universe':buildUniverse();break;case 'blackhole':buildBH();break;}resetCamera();makeNav();makeObjectList();configureConstellationControls();el('spinControl').style.display=state.mode==='blackhole'?'block':'none';configureTime();updateTimePositions();updateDetails();if(state.mode!=='blackhole')applyBandCamera();const msg={motion:'Shared Galactic path · log-scaled orbital separation; bounded screen-space markers; approximate physics',solar:'AU · sampled ephemerides; object sizes and orbital spacing optimized for legibility',local:'ly · 7,922 static catalogue stars (J2000) plus 3 moving astrometric samples; constellation projection selectable',milky:'kly · static catalogue stars near the Sun; Milky Way spiral and solar orbit schematic',galaxies:'Mly · catalogue sky directions + approximate distances; radial-only scenario',universe:'Planck-based past light cone · modelled comoving distance; synthetic stars/filaments, not a 3D survey',system:'Confirmed catalogued exoplanets · illustrative orbital phase; missing orbits not invented',blackhole:'Units of GM/c² · Kerr equatorial spatial slice for an idealized black hole'};const short={motion:'Moving Solar System · log-scaled orbits; body sizes capped',solar:'Ephemeris 2026–2031; otherwise Kepler estimate · sizes exaggerated',system:'Confirmed planets · orbital phases illustrated, not observed positions',local:'Nearby stars · measured samples and J2000 catalog positions',milky:'Shared non-circular solar orbit · schematic Galactic background',galaxies:'Selected galaxies · approximate distances',universe:'Calculated horizon · illustrative galaxy distribution',blackhole:'Idealized Kerr geometry · stationary model'};el('stageNote').textContent=window.matchMedia('(max-width:760px)').matches?short[state.mode]:msg[state.mode];if(state.mode==='universe')updateTimePositions();if(saved){Object.assign(state,{distance:saved.distance,phi:saved.phi,theta:saved.theta});state.target.copy(saved.target);if(state.mode==='motion')focusMotionCamera();updateCamera();updateMotionMarkerSizes();}}
 function namesForMode(){return state.mode==='solar'||state.mode==='motion'?['Sun',...PLANETS.map(x=>x.name),...(state.showPlanetNine?[PLANET_NINE_NAME]:[])]:state.mode==='system'?(currentSystem()?[currentSystem().name,...currentSystem().planets.map(p=>p.name)]:['No catalog loaded']):state.mode==='local'?['Sun',...STARS.map(x=>x.name)]:state.mode==='milky'?['Sagittarius A*','Sun (galactic orbit)']:state.mode==='galaxies'?GALS.map(x=>x.name):state.mode==='universe'?['Milky Way — observer']:['Sagittarius A*','M87*'];}
