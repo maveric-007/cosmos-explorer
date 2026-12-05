@@ -379,12 +379,21 @@ const LY_PER_PC=3.261563776;
 function catalogStarPosition(d,mode=state.mode){
  const ra=d[1]*15*Math.PI/180,dec=d[2]*Math.PI/180,ly=d[3]*LY_PER_PC;
  const cr=Math.cos(ra),sr=Math.sin(ra),cd=Math.cos(dec),sd=Math.sin(dec);
+ const p=new THREE.Vector3(ly*cd*cr,ly*sd,ly*cd*sr);
+ // Optional HIP-indexed J2000 motion: [pmRA*cos(dec), pmDec, radial km/s].
+ const m=constellationCatalog?.motionByHip?.[d[0]];
+ if(m&&Number.isFinite(m[0])&&Number.isFinite(m[1])){
+  const v=new THREE.Vector3(-sr,0,cr).multiplyScalar(ly*m[0]*MAS_TO_RAD)
+   .addScaledVector(new THREE.Vector3(-sd*cr,cd,-sd*sr),ly*m[1]*MAS_TO_RAD);
+  if(Number.isFinite(m[2]))v.addScaledVector(p.clone().normalize(),m[2]*KM_S_TO_LY_YR);
+  p.addScaledVector(v,state.timeYears);
+ }
  // Sun-centered equatorial xyz; scene y is north.
  if(mode==='local'){
-  const dist=state.trueDepth?ly:350;return new THREE.Vector3(dist*cd*cr,dist*sd,dist*cd*sr);
+  return state.trueDepth?p:p.normalize().multiplyScalar(350);
  }
  // ICRS -> Galactic axes; galactic X points toward Sgr A*, Y toward l=90°, Z north.
- const X=ly*cd*cr,Y=ly*cd*sr,Z=ly*sd;
+ const X=p.x,Y=p.z,Z=p.y;
  const gx=-.0548755604*X-.8734370902*Y-.4838350155*Z;
  const gy=.4941094279*X-.4448296300*Y+.7469822445*Z;
  const gz=-.8676661490*X-.1980763734*Y+.4559837762*Z;
@@ -412,7 +421,7 @@ function buildConstellationOverlay(){
  if(segs.length){
   const lg=new THREE.BufferGeometry();
   lg.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
-  root.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffce72,transparent:true,opacity:.84,depthWrite:false})));
+  const links=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffce72,transparent:true,opacity:.84,depthWrite:false}));links.userData.catalogLinks=true;root.add(links);
  }
 }
 function configureConstellationControls(){
@@ -976,7 +985,19 @@ function advanceTime(delta){
  el('dateLabel').textContent=timeLabel();
  updateTimePositions();
 }
+function updateCatalogMotion(){
+ if(!catalogPoints||!constellationCatalog?.motionByHip)return;
+ const attr=catalogPoints.geometry.getAttribute('position'),byHip=new Map();
+ constellationCatalog.stars.forEach((d,i)=>{const p=catalogStarPosition(d);attr.setXYZ(i,p.x,p.y,p.z);byHip.set(d[0],p);});
+ attr.needsUpdate=true;catalogPoints.geometry.computeBoundingSphere();
+ const links=root.children.find(o=>o.userData.catalogLinks);
+ if(links){const a=links.geometry.getAttribute('position');let i=0;
+ const selected=!state.showConstellations?[]:state.selectedFigure==='ALL'?constellationCatalog.constellations:constellationCatalog.constellations.filter(c=>c[1]===state.selectedFigure);
+ for(const c of selected)for(const chain of c[2])for(let j=1;j<chain.length;j++){const p=byHip.get(chain[j-1]),q=byHip.get(chain[j]);if(p&&q){a.setXYZ(i++,p.x,p.y,p.z);a.setXYZ(i++,q.x,q.y,q.z);}}
+ a.needsUpdate=true;links.geometry.computeBoundingSphere();}
+}
 function updateTimePositions(){
+ if(['local','milky'].includes(state.mode))updateCatalogMotion();
  if(state.mode==='solar'){updateSolarPositions();}else if(state.mode==='motion'){updateMotionPositions();}
  else if(state.mode==='system'){const sys=currentSystem();if(sys)for(const obj of objects){const p=sys.planets.find(p=>p.name===obj.userData.planetName);if(!p)continue;const orbit=orbitData(p,sys);if(!orbit)continue;const e=Math.max(0,Math.min(.94,p.eccentricity??0)),a=orbit.a,b=a*Math.sqrt(1-e*e),i=sys.planets.indexOf(p),phase=(((i*1.61803398875)%1)+(p.period_days>0?(state.day%p.period_days)/p.period_days:0))*2*Math.PI;obj.position.copy(visualSystemPosition([a*(Math.cos(phase)-e),b*Math.sin(phase)]));}}
  else if(state.mode==='local'){for(const o of objects){const s=STARS.find(a=>a.name===o.userData.name);if(s&&STAR_ASTROMETRY[s.name])o.position.copy(measuredStarPosition(s,state.timeYears));}}
