@@ -264,7 +264,7 @@ body{max-width:100%;overflow-x:clip}
   <label><input type="checkbox" id="showConstellations" checked> Constellation outlines</label>
   <label for="constellationSelect">Figure <select id="constellationSelect"><option value="Ori">Orion (loading…)</option></select></label>
   <label><input type="checkbox" id="trueDepth"> True 3D star distances</label>
-  <p id="constellationStatus" class="note" aria-live="polite">Loading stellar catalogue. Sky patterns are a Sun/Earth-view projection; true 3D shows real distance estimates.</p>
+  <details><summary>Live Gaia region (development)</summary><label>Gateway <input id="gaiaEndpoint" type="url" placeholder="https://gateway.example"></label><label>RA (degrees) <input id="gaiara" type="number" value="20"></label><label>Dec (degrees) <input id="gaiadec" type="number" value="-10"></label><label>Radius (degrees) <input id="gaiaradius" type="number" value="0.1" min="0.01" max="5" step="0.01"></label><button id="gaiaFetch" type="button">Load Gaia region</button><p id="gaiaStatus" aria-live="polite">Configure a running gateway.</p></details><p id="constellationStatus" class="note" aria-live="polite">Loading stellar catalogue. Sky patterns are a Sun/Earth-view projection; true 3D shows real distance estimates.</p>
 </div>
 <section class="host-tools" aria-label="Search every catalogued confirmed planetary system"><label for="hostSearch">Planetary-system search</label><input id="hostSearch" type="search" placeholder="Host or planet name (e.g. TRAPPIST-1)" autocomplete="off" aria-label="Find any confirmed exoplanet host or planet"><select id="hostMatches" aria-label="Matching planetary systems" disabled><option>Catalog loading…</option></select><button id="openSystem" type="button" disabled>Explore system in 3D</button><p class="host-note" id="exoplanetStatus" aria-live="polite">Preparing NASA Exoplanet Archive host-star index. This is not limited to constellation stars.</p></section>
 <div class="controls"><button id="playPause" type="button">▶ Play</button><label for="speed">Speed</label><select id="speed"><option value="1">1 day/s</option><option value="10" selected>10 days/s</option><option value="40">40 days/s</option></select><label class="check"><input type="checkbox" id="showTracks" checked> Trajectories</label><label class="check"><input type="checkbox" id="showWell" checked> Gravity-well slice</label><label class="check"><input type="checkbox" id="showLabels" checked> Labels</label></div>
@@ -399,7 +399,44 @@ function catalogStarPosition(d,mode=state.mode){
  const gz=-.8676661490*X-.1980763734*Y+.4559837762*Z;
  return new THREE.Vector3(26-gx/1000,gz/1000,gy/1000);
 }
+let liveGaiaRows=[],liveGaiaPoints=null,liveGaiaRequest=0;
+function liveGaiaPosition(row){
+ const ra=row.ra*Math.PI/180,dec=row.dec*Math.PI/180,cr=Math.cos(ra),sr=Math.sin(ra),cd=Math.cos(dec),sd=Math.sin(dec);
+ const ly=1000/row.parallax*LY_PER_PC;
+ const p=new THREE.Vector3(ly*cd*cr,ly*sd,ly*cd*sr);
+ if(Number.isFinite(row.ref_epoch)&&Number.isFinite(row.pmra)&&Number.isFinite(row.pmdec)){
+ const v=new THREE.Vector3(-sr,0,cr).multiplyScalar(ly*row.pmra*MAS_TO_RAD).addScaledVector(new THREE.Vector3(-sd*cr,cd,-sd*sr),ly*row.pmdec*MAS_TO_RAD);
+ if(Number.isFinite(row.radial_velocity))v.addScaledVector(p.clone().normalize(),row.radial_velocity*KM_S_TO_LY_YR);
+ p.addScaledVector(v,2026+296/365.25+state.epochYears-row.ref_epoch);
+ }
+ if(state.mode==='local')return state.trueDepth?p:p.normalize().multiplyScalar(350);
+ const X=p.x,Y=p.z,Z=p.y;
+ return new THREE.Vector3(26-(-.0548755604*X-.8734370902*Y-.4838350155*Z)/1000,(-.8676661490*X-.1980763734*Y+.4559837762*Z)/1000,(.4941094279*X-.4448296300*Y+.7469822445*Z)/1000);
+}
+function buildLiveGaia(){
+ liveGaiaPoints=null;
+ if(!liveGaiaRows.length||!['local','milky'].includes(state.mode))return;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(liveGaiaRows.flatMap(r=>liveGaiaPosition(r).toArray()),3));
+ liveGaiaPoints=new THREE.Points(g,new THREE.PointsMaterial({color:0x8edfff,size:2,sizeAttenuation:false}));root.add(liveGaiaPoints);
+}
+async function requestLiveGaia(){
+ const id=++liveGaiaRequest,status=el('gaiaStatus');
+ try{
+ const endpoint=new URL(el('gaiaEndpoint').value);
+ if(endpoint.protocol!=='https:'&&!(endpoint.protocol==='http:'&&['localhost','127.0.0.1'].includes(endpoint.hostname)))throw Error('HTTPS gateway required');
+ const url=new URL('/api/v1/stars',endpoint);
+ for(const k of ['ra','dec','radius'])url.searchParams.set(k,el('gaia'+k).value);
+ url.searchParams.set('limit','1000');status.textContent='Requesting Gaia DR3…';
+ const res=await fetch(url);if(!res.ok)throw Error('HTTP '+res.status);
+ const data=await res.json();if(id!==liveGaiaRequest)return;
+ if(data.provider!=='gaia_dr3'||!Array.isArray(data.records)||data.records.length>1000)throw Error('Invalid gateway response');
+ const seen=new Set();liveGaiaRows=data.records.filter(r=>{if(typeof r.source_id!=='string'||seen.has(r.source_id)||!Number.isFinite(r.ra)||!Number.isFinite(r.dec)||!Number.isFinite(r.parallax)||r.parallax<=0)return false;seen.add(r.source_id);return true;});
+ status.textContent=liveGaiaRows.length+' Gaia sources with positive parallax; approximate distances; '+(data.truncated?'limited response.':'region response.')+' Separate overlay; cross-catalog duplicates not yet resolved.';
+ build();
+ }catch(e){if(id===liveGaiaRequest)status.textContent='Gaia request failed: '+e.message;}
+}
 function buildConstellationOverlay(){
+ buildLiveGaia();
  if(!constellationCatalog||!['local','milky'].includes(state.mode))return;
  const catalog=constellationCatalog;
  const xyz=[],rgb=[],byHip=new Map();
@@ -425,6 +462,7 @@ function buildConstellationOverlay(){
  }
 }
 function configureConstellationControls(){
+ el('gaiaFetch').onclick=requestLiveGaia;
  const panel=el('constellationTools');
  panel.hidden=!['local','milky'].includes(state.mode);
  if(panel.hidden)return;
@@ -997,6 +1035,7 @@ function updateCatalogMotion(){
  a.needsUpdate=true;links.geometry.computeBoundingSphere();}
 }
 function updateTimePositions(){
+ if(liveGaiaPoints&&['local','milky'].includes(state.mode)){const a=liveGaiaPoints.geometry.getAttribute('position');liveGaiaRows.forEach((r,i)=>{const p=liveGaiaPosition(r);a.setXYZ(i,p.x,p.y,p.z);});a.needsUpdate=true;liveGaiaPoints.geometry.computeBoundingSphere();}
  if(['local','milky'].includes(state.mode))updateCatalogMotion();
  if(state.mode==='solar'){updateSolarPositions();}else if(state.mode==='motion'){updateMotionPositions();}
  else if(state.mode==='system'){const sys=currentSystem();if(sys)for(const obj of objects){const p=sys.planets.find(p=>p.name===obj.userData.planetName);if(!p)continue;const orbit=orbitData(p,sys);if(!orbit)continue;const e=Math.max(0,Math.min(.94,p.eccentricity??0)),a=orbit.a,b=a*Math.sqrt(1-e*e),i=sys.planets.indexOf(p),phase=(((i*1.61803398875)%1)+(p.period_days>0?(state.day%p.period_days)/p.period_days:0))*2*Math.PI;obj.position.copy(visualSystemPosition([a*(Math.cos(phase)-e),b*Math.sin(phase)]));}}
