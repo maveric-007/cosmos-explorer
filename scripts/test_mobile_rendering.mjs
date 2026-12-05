@@ -53,6 +53,25 @@ try {
       el.value = '18'; el.dispatchEvent(new Event('input', {bubbles:true}));
     });
     await page.waitForFunction(() => window.cosmosNavigationQA().zoomGoal === null);
+    // Traverse every scale boundary in both directions with a fixed epoch.
+    const anchor = await page.evaluate(() => window.cosmosNavigationQA());
+    const stops = [[19,'solar'],[20,'local'],[39,'local'],[40,'milky'],[57,'milky'],[58,'galaxies'],[78,'galaxies'],[79,'universe'],[100,'universe']];
+    for (const [scale, mode] of [...stops, ...stops.slice().reverse(), [18,'solar']]) {
+      await page.locator('#scaleSlider').evaluate((el, value) => {
+        el.value = String(value); el.dispatchEvent(new Event('input', {bubbles:true}));
+      }, scale);
+      await page.waitForFunction(() => window.cosmosNavigationQA().zoomGoal === null);
+      const nav = await page.evaluate(() => window.cosmosNavigationQA());
+      assert.equal(nav.mode, mode, 'scale '+scale);
+      assert.equal(nav.epochYears, anchor.epochYears);
+      assert.equal(nav.phi, anchor.phi);
+      assert.equal(nav.theta, anchor.theta);
+      assert.deepEqual(nav.observerAU, anchor.observerAU);
+      assert.ok(Number.isFinite(nav.radiusAU) && nav.radiusAU > 0);
+      assert.ok(Number.isFinite(nav.distance) && nav.distance > 0);
+      if (mode !== 'milky') assert.deepEqual(nav.target, [0,0,0]);
+      else assert.ok(nav.target.every(Number.isFinite) && nav.target.some(v => v !== 0));
+    }
     const beforeRebuild = await page.evaluate(() => window.cosmosNavigationQA());
     await page.locator('#showTracks').evaluate(el => el.click());
     const afterRebuild = await page.evaluate(() => window.cosmosNavigationQA());
