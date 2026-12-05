@@ -1,0 +1,39 @@
+name: Catalog gateway runtime validation
+on:
+  push:
+    branches: [enhancement/catalog-stellar-motion-v3.4]
+    paths: ['scripts/catalog_gateway.py', 'scripts/stellar_query.py', '.github/workflows/catalog-gateway.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: HTTP integration test
+        run: |
+          COSMOS_ALLOWED_ORIGIN=https://maveric-007.github.io python scripts/catalog_gateway.py &
+          PID=$!
+          trap 'kill "$PID"' EXIT
+          sleep 2
+          python - <<'PY'
+          import json, urllib.request, urllib.error
+          base="http://127.0.0.1:8080"
+          for path,code in [("/unknown",404),("/api/v1/stars?ra=360&dec=0&radius=1",400)]:
+              try:
+                  urllib.request.urlopen(base+path,timeout=5)
+              except urllib.error.HTTPError as e:
+                  assert e.code==code
+              else:
+                  raise AssertionError("Invalid request accepted")
+          url=base+"/api/v1/stars?ra=20&dec=-10&radius=0.1&limit=10"
+          with urllib.request.urlopen(url,timeout=150) as response:
+              assert response.headers["Access-Control-Allow-Origin"]=="https://maveric-007.github.io"
+              first=json.load(response)
+          assert first["provider"]=="gaia_dr3"
+          assert 0<len(first["records"])<=10
+          with urllib.request.urlopen(url,timeout=5) as response:
+              assert json.load(response)==first
+          print("Gateway HTTP checks passed; live Gaia rows:",len(first["records"]))
+          PY
