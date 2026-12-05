@@ -399,7 +399,7 @@ function catalogStarPosition(d,mode=state.mode){
  const gz=-.8676661490*X-.1980763734*Y+.4559837762*Z;
  return new THREE.Vector3(26-gx/1000,gz/1000,gy/1000);
 }
-let liveGaiaRows=[],liveGaiaPoints=null,liveGaiaRequest=0;
+let liveGaiaRows=[],liveGaiaPoints=null,liveGaiaRequest=0,liveGaiaPending=false;
 function liveGaiaPosition(row){
  const ra=row.ra*Math.PI/180,dec=row.dec*Math.PI/180,cr=Math.cos(ra),sr=Math.sin(ra),cd=Math.cos(dec),sd=Math.sin(dec);
  const ly=1000/row.parallax*LY_PER_PC;
@@ -420,7 +420,7 @@ function buildLiveGaia(){
  liveGaiaPoints=new THREE.Points(g,new THREE.PointsMaterial({color:0x8edfff,size:2,sizeAttenuation:false}));root.add(liveGaiaPoints);
 }
 async function requestLiveGaia(){
- const id=++liveGaiaRequest,status=el('gaiaStatus');
+ const id=++liveGaiaRequest,status=el('gaiaStatus');liveGaiaPending=true;
  try{
  const endpoint=new URL(el('gaiaEndpoint').value);
  if(endpoint.protocol!=='https:'&&!(endpoint.protocol==='http:'&&['localhost','127.0.0.1'].includes(endpoint.hostname)))throw Error('HTTPS gateway required');
@@ -433,7 +433,7 @@ async function requestLiveGaia(){
  const seen=new Set();liveGaiaRows=data.records.filter(r=>{if(typeof r.source_id!=='string'||seen.has(r.source_id)||!Number.isFinite(r.ra)||!Number.isFinite(r.dec)||!Number.isFinite(r.parallax)||r.parallax<=0)return false;seen.add(r.source_id);return true;});
  status.textContent=liveGaiaRows.length+' Gaia sources with positive parallax; approximate distances; '+(data.truncated?'limited response.':'region response.')+' Separate overlay; cross-catalog duplicates not yet resolved.';
  build();
- }catch(e){if(id===liveGaiaRequest){gaiaCameraKey='';status.textContent='Gaia request failed: '+e.message;}}
+ }catch(e){if(id===liveGaiaRequest){gaiaCameraKey='';status.textContent='Gaia request failed: '+e.message;}}finally{if(id===liveGaiaRequest)liveGaiaPending=false;}
 }
 function buildConstellationOverlay(){
  buildLiveGaia();
@@ -528,6 +528,7 @@ function resetCamera(){const specs={solar:[95,.35,.60],motion:[225,.67,1.07],sys
 let gaiaCameraTimer=null,gaiaCameraKey='';
 function scheduleGaiaCamera(){
  clearTimeout(gaiaCameraTimer);
+ if(el('gaiaAuto')?.checked&&liveGaiaPending){++liveGaiaRequest;liveGaiaPending=false;gaiaCameraKey='';}
  if(!el('gaiaAuto')?.checked||!el('gaiaEndpoint')?.value||state.mode!=='local')return;
  gaiaCameraTimer=setTimeout(()=>{
  if(state.mode!=='local'||!el('gaiaAuto').checked)return;
