@@ -903,7 +903,9 @@ function setMode(mode,fromScale=false){
   // Scale-slider travel follows the same solar observer across the
   // heliocentric and Galactocentric representations. Scene units differ.
   if(fromScale){
-   if(mode==='solar'||mode==='local')state.target.set(0,0,0);
+   // Solar/local and universe scenes are observer-centred; the galaxy
+   // catalogue uses observer-relative sightlines (not Galactocentric axes).
+   if(['solar','local','galaxies','universe'].includes(mode))state.target.set(0,0,0);
    else if(mode==='milky')state.target.copy(galacticSceneSun(state.epochYears));
   }
   updateCamera();startSceneReveal();
