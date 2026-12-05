@@ -864,7 +864,9 @@ function startSceneReveal(){const canvas=el('scene');if(window.matchMedia('(pref
 function applyBandCamera(smooth=false){
  if(state.mode==='blackhole'||state.mode==='system'||state.mode==='motion')return;
  const b=scaleBand(state.scale),t=Math.max(0,Math.min(1,(state.scale-b.lo)/(b.hi-b.lo)));
- const goal=b.near*Math.pow(b.far/b.near,t);if(smooth){cameraZoomGoal=goal;}else{cameraZoomGoal=null;state.distance=goal;updateCamera();}
+ const physicalNear=navigationRadiusAU(b.lo),physicalFar=navigationRadiusAU(b.hi);
+ const physicalFraction=Math.log(navigationRadiusAU(state.scale)/physicalNear)/Math.log(physicalFar/physicalNear);
+ const goal=b.near*Math.pow(b.far/b.near,Math.max(0,Math.min(1,physicalFraction)));if(smooth){cameraZoomGoal=goal;}else{cameraZoomGoal=null;state.distance=goal;updateCamera();}
 }
 function setScale(value){
  state.scale=Math.max(0,Math.min(100,value));
